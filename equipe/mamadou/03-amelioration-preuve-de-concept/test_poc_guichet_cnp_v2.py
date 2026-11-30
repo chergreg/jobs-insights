@@ -1013,6 +1013,125 @@ class TestPocGuichetCnpV2(unittest.TestCase):
             self.assertFalse(_cache_file_for_url(gone_url, c_dir).exists())
             self.assertFalse(_cache_file_for_url(expired_url, c_dir).exists())
 
+    def test_detect_stage_ignores_senior_title_and_internship_boilerplate(self) -> None:
+        desc = (
+            "Lead cloud infrastructure with Azure and Terraform. "
+            "All positions—whether permanent, fixed-term, or internship—are subject to a criminal background check."
+        )
+        self.assertEqual(detect_stage_status("Senior Azure Cloud & DevOps Developer", desc), "not_indicated")
+        off = enrich_offer_metadata(
+            JobBankOffer(
+                id="tc-999111",
+                source_id="999111",
+                url="https://ca.talent.com/fr/view?id=999111",
+                titre="Senior Azure Cloud & DevOps Developer",
+                entreprise="GIRO",
+                lieu="Montréal (QC)",
+                source="talent-canada",
+                statut_stage="confirmed_stage",
+                est_stage=True,
+                description=desc,
+            )
+        )
+        self.assertEqual(off.statut_stage, "not_indicated")
+        self.assertFalse(off.est_stage)
+        self.assertEqual(off.niveau_seniorite, "Senior")
+
+    def test_get_cached_or_fetch_retries_transient_timeout_and_429(self) -> None:
+        import requests
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            c_dir = Path(tmp_dir)
+            ok_resp = MagicMock(text="<html>ok</html>", status_code=200)
+            ok_resp.raise_for_status = MagicMock()
+            rate_resp = MagicMock(status_code=429, headers={"Retry-After": "0"})
+            session = MagicMock()
+            session.get.side_effect = [requests.Timeout("slow"), rate_resp, ok_resp]
+
+            with patch("poc_guichet_cnp_v2.time.sleep"):
+                html_out, from_cache = get_cached_or_fetch(
+                    session,
+                    "https://www.guichetemplois.gc.ca/jobsearch/rechercheemplois?fprov=QC",
+                    cache_dir=c_dir,
+                    use_cache=False,
+                )
+            self.assertFalse(from_cache)
+            self.assertEqual(html_out, "<html>ok</html>")
+            self.assertEqual(session.get.call_count, 3)
+
+    def test_vue_web_endpoints_offline(self) -> None:
+        import threading
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from vue_web import create_web_handler
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            d_dir = Path(tmp_dir) / "data"
+            c_dir = Path(tmp_dir) / "cache"
+            d_dir.mkdir(parents=True, exist_ok=True)
+            c_dir.mkdir(parents=True, exist_ok=True)
+
+            (d_dir / "offres_guichet_emplois.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "id": "ge-501",
+                            "source_id": "501",
+                            "url": "https://www.guichetemplois.gc.ca/rechercheemplois/offredemploi/501",
+                            "titre": "Stagiaire développeur Python",
+                            "entreprise": "Tech Québec",
+                            "lieu": "Québec (QC)",
+                            "date_publication": "2026-11-20",
+                            "description": "Stage en développement Python, FastAPI et SQL.",
+                        }
+                    ],
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            consolidate_data_directory(d_dir)
+
+            handler = create_web_handler(data_dir=d_dir, cache_dir=c_dir, project_dir=Path(__file__).parent)
+            server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            port = server.server_address[1]
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                base = f"http://127.0.0.1:{port}"
+                html_page = urllib.request.urlopen(f"{base}/").read().decode("utf-8")
+                self.assertIn("Jobs-Insights", html_page)
+
+                ov = json.loads(urllib.request.urlopen(f"{base}/api/overview").read().decode("utf-8"))
+                self.assertEqual(ov["offers_count"], 1)
+
+                off_res = json.loads(urllib.request.urlopen(f"{base}/api/offers?q=Python").read().decode("utf-8"))
+                self.assertEqual(off_res["total_matching"], 1)
+
+                req_cv = urllib.request.Request(
+                    f"{base}/api/cv-match",
+                    data=json.dumps({"cv_text": "Étudiant DEC informatique Python FastAPI SQL", "top_n": 3}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                cv_res = json.loads(urllib.request.urlopen(req_cv).read().decode("utf-8"))
+                self.assertEqual(len(cv_res["matches"]), 1)
+
+                req_let = urllib.request.Request(
+                    f"{base}/api/letter-audit",
+                    data=json.dumps({"letter_text": "Madame, Monsieur, Tech Québec Python FastAPI.", "offer_id": "ge-501"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                let_res = json.loads(urllib.request.urlopen(req_let).read().decode("utf-8"))
+                self.assertTrue(let_res["audit"]["mentionne_employeur"])
+
+                req_cons = urllib.request.Request(f"{base}/api/consolidate", data=b"{}", method="POST")
+                cons_res = json.loads(urllib.request.urlopen(req_cons).read().decode("utf-8"))
+                self.assertTrue(cons_res["ok"])
+            finally:
+                server.shutdown()
+                server.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

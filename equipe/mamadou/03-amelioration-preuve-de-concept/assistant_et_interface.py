@@ -1245,6 +1245,7 @@ def generate_interactive_html_portal(
           b.textContent = txt;
           badges.appendChild(b);
         }};
+        if (o.nouvelle) addBadge('NOUVELLE', 'badge-stage');
         if (o.est_stage) addBadge('STAGE TI', 'badge-stage');
         addBadge('CNP ' + (o.code_cnp || '') + ' : ' + (o.cnp_title || ''), 'badge-cnp');
         addBadge('Domaine : ' + (o.domaine_ti || ''), '');
@@ -1253,6 +1254,10 @@ def generate_interactive_html_portal(
         if (o.salaire) addBadge('Salaire : ' + o.salaire, '');
         if (o.modalite) addBadge(o.modalite, '');
         if (o.date_publication) addBadge('Publiée : ' + o.date_publication, '');
+        const alsoSources = [];
+        if (o.source_partenaire) alsoSources.push(o.source_partenaire);
+        if (Array.isArray(o.doublons) && o.doublons.length > 0) alsoSources.push(...o.doublons);
+        if (alsoSources.length > 0) addBadge('Aussi publié sur : ' + alsoSources.join(', '), '');
 
         const cvSc = computeCvScore(o);
         if (cvSc !== null) {{

@@ -606,18 +606,54 @@ def extract_tech_skills(*texts: Optional[str]) -> list[str]:
 
 
 def detect_stage_status(title: Optional[str], description: Optional[str], student_filter: bool = False) -> str:
-    """Classifie si l'offre est un stage en excluant les mentions d'encadrement ('superviser des stagiaires')."""
-    combined = f"{title or ''} {description or ''}".lower()
-    cleaned = re.sub(
-        r"\b(superviser|encadrer|former|accompagner|diriger)\s+(des|les|un|une|nos)?\s*(stagiaires?|étudiants?)\b",
-        "",
-        combined,
+    """
+    Classifie si l'offre est un stage sans faux positifs (inspiré de `equipe/dan/livrable3/competences.py`) :
+    - Exclut les mentions d'encadrement (« superviser des stagiaires ») et les clauses génériques
+      (« permanent, fixed-term, or internship », « temps plein ou stage »).
+    - Ne marque jamais un poste explicitement Senior/Lead/Architect/Manager en stage sur la seule
+      foi d'un mot isolé dans la description.
+    """
+    t_norm = _strip_accents((title or "").lower()).replace("’", "'")
+    title_is_stage = bool(re.search(r"\b(?:stages?|stagiaires?|interns?|internships?|co-?op|alternance|ate)\b", t_norm))
+    if title_is_stage:
+        return "confirmed_stage"
+
+    title_is_senior = bool(
+        re.search(
+            r"\b(?:senior|sr|principal\w*|lead|chef\w*|directeur\w*|directrice\w*|director|head|architecte\w*|architect|gestionnaire|manager)\b",
+            t_norm,
+        )
     )
-    if re.search(r"\bstage\s*:\s*ce\s+poste\s+est\s+un\s+stage\b", _strip_accents(cleaned)):
+    if title_is_senior and not student_filter:
+        return "not_indicated"
+
+    desc_norm = _strip_accents((description or "").lower()).replace("’", "'")
+    cleaned = re.sub(
+        r"\b(?:superviser|encadrer|former|accompagner|diriger)\s+(?:des|les|un|une|nos)?\s*(?:stagiaires?|etudiants?)\b",
+        " ",
+        desc_norm,
+    )
+    # Exclure les mentions légales/RH génériques listant tous les types d'emploi de l'entreprise
+    cleaned = re.sub(
+        r"\b(?:permanent|permanente|fixed[\s-]?term|full[\s-]?time|temps\s+plein|temporaire)\b[^.\n]{0,45}\b(?:or|ou|,)\s*(?:internship|intern|stage)s?\b",
+        " ",
+        cleaned,
+    )
+
+    if re.search(r"\bstage\s*:\s*ce\s+poste\s+est\s+un\s+stage\b|\b(?:offre|poste)\s+de\s+stage\b", cleaned):
         return "confirmed_stage"
-    if re.search(r"\b(stage|stagiaire|intern|internship|co-op|coop|alternance|ate)\b", cleaned):
+    if re.search(
+        r"\b(?:internship|intern|co-?op|work[\s-]?term)\s+(?:position|role|program|opportunity|placement)\b"
+        r"|\bstudents?\s+(?:intern|position|role|placement)\b"
+        r"|\b(?:stage|stagiaire)\s+(?:en|de|du|d'|remunere|ete|hiver|automne|informatique|developpement)\b",
+        cleaned,
+    ):
         return "confirmed_stage"
-    if student_filter or re.search(r"\b(emploi\s+étudiant|étudiant\(e\)|student\s+job)\b", cleaned):
+    if student_filter or re.search(
+        r"\b(?:currently\s+enrolled|enrolled\s+(?:in|at)|must\s+be\s+(?:a\s+)?student|student\s+status"
+        r"|(?:doit\s+)?etre\s+(?:inscrit|inscrite|etudiant|etudiante)|emploi\s+etudiant|etudiant\(e\)|student\s+job)\b",
+        cleaned,
+    ):
         return "possible_stage"
     return "not_indicated"
 
@@ -1059,16 +1095,20 @@ def extract_experience_and_seniority(
 
     # Détermination de la séniorité
     t_norm = _normalize_for_match(title)
-    if est_stage or re.search(r"\b(?:stage|stagiaire|intern|internship|co\s*op|etudiant\w*)\b", t_norm):
+    title_is_stage = bool(re.search(r"\b(?:stage|stagiaire|intern|internship|co\s*op|etudiant\w*)\b", t_norm))
+    title_is_senior = bool(
+        re.search(
+            r"\b(?:senior|sr|principal\w*|lead|chef\w*|directeur\w*|directrice\w*|director|head|architecte\w*|architect|gestionnaire|manager)\b",
+            t_norm,
+        )
+    )
+    if title_is_stage or (est_stage and not title_is_senior):
         return exp_str, "Étudiant / Stage"
 
     if re.search(r"\b(?:junior|jr|debutant\w*|entry\s+level|niveau\s+1)\b", t_norm):
         return exp_str, "Junior / DEC"
 
-    if re.search(
-        r"\b(?:senior|sr|principal\w*|lead|chef\w*|directeur\w*|directrice\w*|director|head|architecte\w*|architect|gestionnaire|manager)\b",
-        t_norm,
-    ):
+    if title_is_senior:
         return exp_str, "Senior"
 
     if re.search(r"\b(?:intermediaire|intermediate|int)\b", t_norm):
@@ -1429,9 +1469,10 @@ def enrich_offer_metadata(
     )
     offer.competences_cles = detected_skills
 
-    stage_st = detect_stage_status(combined_title, offer.description, student_filter=student_filter)
-    if stage_st == "confirmed_stage" or (stage_st == "possible_stage" and offer.statut_stage == "not_indicated"):
-        offer.stage_status = stage_st
+    stage_st = detect_stage_status(offer.titre_employeur or offer.titre, offer.description, student_filter=student_filter)
+    if stage_st == "not_indicated" and (offer.type_poste or "").strip().lower() in ("stage", "intern", "internship"):
+        stage_st = "confirmed_stage"
+    offer.stage_status = stage_st
     if offer.est_stage and (not offer.type_poste or offer.type_poste in ("Temps plein", "FULL_TIME")):
         offer.type_poste = "Stage"
 
@@ -1558,10 +1599,13 @@ def get_cached_or_fetch(
     ttl_seconds: int = DEFAULT_CACHE_TTL_SECONDS,
     delay: float = 0.0,
     use_cache: bool = True,
+    max_retries: int = 3,
+    timeout: int = 20,
 ) -> tuple[str, bool]:
     """
     Récupère le contenu d'une URL depuis le cache disque (si valide < 24 h) ou via HTTP.
-    Retourne `(contenu_texte, depuis_cache)`.
+    Effectue jusqu'à `max_retries` tentatives en cas d'erreur transitoire (Timeout, ConnectionError, 429, 5xx)
+    sans jamais contourner 401/403. Retourne `(contenu_texte, depuis_cache)`.
     """
     cache_file = _cache_file_for_url(url, cache_dir=cache_dir)
     now = time.time()
@@ -1579,8 +1623,38 @@ def get_cached_or_fetch(
     if delay > 0:
         time.sleep(delay)
 
-    resp = session.get(url, timeout=15)
-    resp.raise_for_status()
+    attempts = max(1, max_retries)
+    resp = None
+    last_exc: Optional[Exception] = None
+    for attempt in range(1, attempts + 1):
+        try:
+            resp = session.get(url, timeout=timeout)
+            status_code = getattr(resp, "status_code", None)
+            if isinstance(status_code, int) and status_code in (429, 500, 502, 503, 504) and attempt < attempts:
+                retry_after_raw = getattr(resp, "headers", {}).get("Retry-After") if hasattr(resp, "headers") else None
+                wait_s = min(10.0, float(retry_after_raw)) if (retry_after_raw and str(retry_after_raw).isdigit()) else (1.5 * attempt)
+                time.sleep(wait_s)
+                continue
+            resp.raise_for_status()
+            last_exc = None
+            break
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            last_exc = exc
+            if attempt < attempts:
+                time.sleep(1.5 * attempt)
+                continue
+            raise
+        except requests.HTTPError as exc:
+            last_exc = exc
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if isinstance(status_code, int) and status_code in (429, 500, 502, 503, 504) and attempt < attempts:
+                time.sleep(1.5 * attempt)
+                continue
+            raise
+
+    if resp is None:
+        raise last_exc or requests.RequestException(f"Échec de téléchargement : {url}")
+
     text_content = resp.text
 
     if use_cache:
@@ -3120,7 +3194,13 @@ def run_autonomous_full_collection(
     Enregistre sous `data/` les 5 fichiers JSON par source, `offres_unifiees.json`, `offres_unifiees.csv` et `rapport_collecte.json`.
     """
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "fr-CA,fr;q=0.9"})
+    session.headers.update(
+        {
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "fr-CA,fr;q=0.9,en-CA;q=0.8",
+        }
+    )
     data_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -3135,12 +3215,22 @@ def run_autonomous_full_collection(
     print("==================================================================")
     ge_cards: list[JobBankOffer] = []
     seen_ge_ids: set[str] = set()
+    ge_search_delay = max(delay, 1.0)
+    ge_detail_delay = max(delay, 0.35)
     for page_num in range(1, max(1, guichet_pages) + 1):
         page_url = build_cnp_search_url(province="QC", page=page_num)
         try:
-            page_html, _ = get_cached_or_fetch(session, page_url, cache_dir=cache_dir, delay=delay, use_cache=use_cache)
+            page_html, _ = get_cached_or_fetch(
+                session,
+                page_url,
+                cache_dir=cache_dir,
+                delay=0.0 if (use_cache and from_cache_check(page_url, cache_dir)) else ge_search_delay,
+                use_cache=use_cache,
+            )
             page_offers = parse_search_results_html(page_html)
             if not page_offers:
+                if page_num == 1:
+                    print("  ! Alerte Guichet-Emplois : 0 carte détectée sur la page 1 (vérifiez la réponse du serveur).")
                 break
             new_on_page = 0
             for off in page_offers:
@@ -3162,7 +3252,7 @@ def run_autonomous_full_collection(
                 session,
                 off.url,
                 cache_dir=cache_dir,
-                delay=0.0 if from_cache_check(off.url, cache_dir) else delay,
+                delay=0.0 if (use_cache and from_cache_check(off.url, cache_dir)) else ge_detail_delay,
                 use_cache=use_cache,
             )
             parse_job_detail_html(detail_html, off)
@@ -3653,7 +3743,16 @@ def main() -> None:
     parser.add_argument("--nouveautes", action="store_true", help="Afficher dans le terminal les offres nouvelles et disparues depuis la collecte précédente")
     parser.add_argument("--nettoyer-cache", action="store_true", help="Supprimer de cache/ les pages d'offres disparues et les pages expirées (> 24 h)")
     parser.add_argument("--verifier", action="store_true", help="Contrôler automatiquement les résultats générés (PASS/FAIL : 5 sources, 100 %% TI, 100 %% 2026, 0 doublon, format commun...)")
+    parser.add_argument("--web", action="store_true", help="Démarrer le serveur Web local interactif pour tout tester dans le navigateur")
+    parser.add_argument("--port", type=int, default=8000, help="Port du serveur Web local --web (défaut: 8000)")
+    parser.add_argument("--no-open", action="store_true", help="Ne pas ouvrir automatiquement le navigateur avec --web")
     args = parser.parse_args()
+
+    if args.web:
+        from vue_web import run_web_server
+
+        run_web_server(port=args.port, open_browser=not args.no_open)
+        return
 
     if args.purger:
         removed = purge_generated_outputs(DATA_DIR, CACHE_DIR, purge_cache=True, keep_history=args.garder_historique)
@@ -3786,7 +3885,7 @@ def main() -> None:
         if args.format_commun:
             common_path = DATA_DIR / "offres_format_commun.json"
             export_common_format_json(filtered, common_path)
-            print(f"\n✓ Export Format Commun (17 champs JobOffer de la classe) généré : {common_path} ({len(filtered)} offres)")
+            print(f"\n✓ Export Format Commun (18 champs JobOffer de la classe) généré : {common_path} ({len(filtered)} offres)")
 
         if args.html:
             html_path = DATA_DIR / "portail_ti_jobtailor.html"

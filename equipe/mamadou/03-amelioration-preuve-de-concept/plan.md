@@ -11,13 +11,13 @@ Notre collecteur (`poc_guichet_cnp_v2.py --collecte-complete`) interroge directe
 
 | # | Source | Mode d'accès autonome | Offres TI 2026 retenues (`data/`) | Hors-TI / pré-2026 filtrées |
 | :-: | --- | --- | :-: | :-: |
-| **1** | **Guichet-Emplois Canada** | 8 pages × 14 codes CNP TI (`fn21`) + **189/189 fiches RDFa/DOM** | **188** | 0 |
-| **2** | **Jobboom Québec** | 10 pages catégorie TI `_i10lfr` + **127 fiches JSON-LD** + filtre CNP & 2026 | **86** | 41 (25 hors-TI + 16 pré-2026) |
-| **3** | **Talent.com Canada** | Multi-requêtes TI QC + **107 fiches JSON-LD `@graph` + GPS** | **51** | 56 |
-| **4** | **Jobillico Québec** | Multi-requêtes TI QC + **58 fiches JSON-LD `JobPosting`** | **43** | 15 |
-| **5** | **Remotive** | API REST JSON multi-catégories TI + filtre Canada & CNP | **6** | 36 |
+| **1** | **Guichet-Emplois Canada** | 9 pages × 14 codes CNP TI (`fn21`) + **225/225 fiches RDFa/DOM** | **225** | 0 |
+| **2** | **Jobboom Québec** | 10 pages catégorie TI `_i10lfr` + **126 fiches JSON-LD** + filtre CNP & 2026 | **85** | 41 (25 hors-TI + 16 pré-2026) |
+| **3** | **Talent.com Canada** | Multi-requêtes TI QC + **114 fiches JSON-LD `@graph` + GPS** | **37** | 77 |
+| **4** | **Jobillico Québec** | Multi-requêtes TI QC + **57 fiches JSON-LD `JobPosting`** | **36** | 21 |
+| **5** | **Remotive** | API REST JSON multi-catégories TI + filtre Canada & CNP | **5** | 40 |
 
-- **Total consolidé et dédupliqué (`data/offres_unifiees.json` & `.csv`) :** **365 offres TI 2026 uniques** (**365 / 365 = 100 % avec description complète** et **365 / 365 = 100 % avec `competences_cles`**, après rejet de 148 offres (132 hors TI + 16 pré-2026) et fusion sans perte de 18 doublons intra-source et 9 doublons inter-sources).
+- **Total consolidé et dédupliqué (`data/offres_unifiees.json` & `.csv`) :** **385 offres TI 2026 uniques** (**385 / 385 = 100 % avec description complète** et **385 / 385 = 100 % avec `competences_cles`**, après rejet de 179 offres (163 hors TI + 16 pré-2026) et fusion sans perte de 15 doublons intra-source et 3 doublons inter-sources).
 
 ---
 
@@ -68,9 +68,10 @@ Chaque offre collectée sur l'une des 5 sources est normalisée dans la `@datacl
 ### Lot 6 — Nouveautés/disparues, règle de fusion Dan, format commun 18 champs & nettoyage du cache *(✅ Terminé)*
 - [x] **Nouveautés & offres disparues (`--nouveautes`, `data/historique-collectes.csv`)** : Comparaison par clé `(source, source_id)` avant écrasement de `offres_unifiees.json`, marquage `nouvelle: bool`, liste des disparues dans `rapport_collecte.json` et option `--purger --garder-historique`.
 - [x] **Règle de fusion (inspirée de `equipe/dan/livrable3/regroupement.py`)** : Conservation de l'offre la plus complète, comblement des champs vides uniquement, champ `doublons`, maintien des offres distinctes du même site et mention `Aussi publié sur : ...` dans les rapports.
-- [x] **Validation Format Commun (`JobOffer` 18 champs)** : Contrôle strict dans `--verifier` contre `equipe/gregory/livrable3/models.py` (365/365 offres valides).
+- [x] **Validation Format Commun (`JobOffer` 18 champs)** : Contrôle strict dans `--verifier` contre `equipe/gregory/livrable3/models.py` (385/385 offres valides).
 - [x] **Nettoyage du cache (`--nettoyer-cache`)** : Suppression des pages disparues et expirées (> 24 h) avec affichage des pages et Mo libérés.
-- [x] **Tests unitaires & validation complète** : **25 tests unitaires OK** + `tester_tout.ps1` et `tester_tout.ps1 -Complet` (**19/19 PASS**).
+- [x] **Fiabilité collecte & Vue Web (`--web`, `vue_web.py`)** : Retries réseau sur `429`/`5xx`/timeouts, correction des faux positifs de stage sur les postes Senior, et serveur Web local (`http://127.0.0.1:8000`) pour tout tester depuis le navigateur.
+- [x] **Tests unitaires & validation complète** : **28 tests unitaires OK** + `tester_tout.ps1` et `tester_tout.ps1 -Complet` (**19/19 PASS**).
 
 ---
 
@@ -83,4 +84,4 @@ Chaque offre collectée sur l'une des 5 sources est normalisée dans la `@datacl
 | **Lot 3** | Cache disque local 24 h & Pagination | ✅ Fait | `poc_guichet_cnp_v2.py`, `test_poc_guichet_cnp_v2.py`, `.gitignore` | **10 tests OK (0,04 s)** |
 | **Lot 4** | Collecte autonome 5 sources + Enrichissement `JobTailor` + CNP + `data/*.json` | ✅ Fait | `poc_guichet_cnp_v2.py`, `data/*.json`, `data/offres_unifiees.csv`, `data/rapport_collecte.json` | **16 tests OK (0,10 s)** |
 | **Lot 5** | Fraîcheur 2026 + `--filtrer` + `--format-commun` + `--html` + `--cv` + `--lettre` | ✅ Fait | `assistant_et_interface.py`, `data/portail_ti_jobtailor.html`, `data/offres_format_commun.json` | **21 tests OK (0,20 s)** |
-| **Lot 6** | `--nouveautes`, `historique-collectes.csv`, fusion `doublons`, validation `JobOffer` (18 champs) & `--nettoyer-cache` | ✅ Fait | `poc_guichet_cnp_v2.py`, `assistant_et_interface.py`, `tester_tout.ps1`, `data/historique-collectes.csv` | **25 tests OK (0,29 s)** |
+| **Lot 6** | `--nouveautes`, `historique-collectes.csv`, fusion `doublons`, validation `JobOffer` (18 champs), `--nettoyer-cache` & Vue Web (`vue_web.py`) | ✅ Fait | `poc_guichet_cnp_v2.py`, `assistant_et_interface.py`, `vue_web.py`, `tester_tout.ps1` | **28 tests OK (0,90 s)** |

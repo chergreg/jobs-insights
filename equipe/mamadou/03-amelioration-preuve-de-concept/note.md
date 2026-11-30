@@ -2,7 +2,7 @@
 
 **Auteur :** Mamadou  
 **Date :** 18 novembre 2026  
-**Code, données et tests :** [`poc_guichet_cnp_v2.py`](poc_guichet_cnp_v2.py) · [`assistant_et_interface.py`](assistant_et_interface.py) · [`test_poc_guichet_cnp_v2.py`](test_poc_guichet_cnp_v2.py) · [`README.md`](README.md) · [`plan.md`](plan.md) · [`data/`](data/)
+**Code, données et tests :** [`poc_guichet_cnp_v2.py`](poc_guichet_cnp_v2.py) · [`assistant_et_interface.py`](assistant_et_interface.py) · [`vue_web.py`](vue_web.py) · [`test_poc_guichet_cnp_v2.py`](test_poc_guichet_cnp_v2.py) · [`README.md`](README.md) · [`plan.md`](plan.md) · [`data/`](data/)
 
 ---
 
@@ -12,15 +12,15 @@ Notre collecteur ([`poc_guichet_cnp_v2.py --collecte-complete`](poc_guichet_cnp_
 
 | # | Source | Fichier JSON dédié | Offres TI 2026 retenues | Descriptions complètes | `competences_cles` | Hors-TI / pré-2026 filtrées |
 | :-: | --- | --- | :-: | :-: | :-: | :-: |
-| **1** | **Guichet-Emplois Canada** | [`data/offres_guichet_emplois.json`](data/offres_guichet_emplois.json) | **188** | **188 / 188 (100 %)** | **188 / 188 (100 %)** | 0 |
-| **2** | **Jobboom Québec** | [`data/offres_jobboom.json`](data/offres_jobboom.json) | **86** | **86 / 86 (100 %)** | **86 / 86 (100 %)** | 41 (25 hors-TI + 16 pré-2026) |
-| **3** | **Talent.com Canada** | [`data/offres_talent.json`](data/offres_talent.json) | **51** | **51 / 51 (100 %)** | **51 / 51 (100 %)** | 56 |
-| **4** | **Jobillico Québec** | [`data/offres_jobillico.json`](data/offres_jobillico.json) | **43** | **43 / 43 (100 %)** | **43 / 43 (100 %)** | 15 |
-| **5** | **Remotive** | [`data/offres_remotive.json`](data/offres_remotive.json) | **6** | **6 / 6 (100 %)** | **6 / 6 (100 %)** | 36 |
+| **1** | **Guichet-Emplois Canada** | [`data/offres_guichet_emplois.json`](data/offres_guichet_emplois.json) | **225** | **225 / 225 (100 %)** | **225 / 225 (100 %)** | 0 |
+| **2** | **Jobboom Québec** | [`data/offres_jobboom.json`](data/offres_jobboom.json) | **85** | **85 / 85 (100 %)** | **85 / 85 (100 %)** | 41 (25 hors-TI + 16 pré-2026) |
+| **3** | **Talent.com Canada** | [`data/offres_talent.json`](data/offres_talent.json) | **37** | **37 / 37 (100 %)** | **37 / 37 (100 %)** | 77 |
+| **4** | **Jobillico Québec** | [`data/offres_jobillico.json`](data/offres_jobillico.json) | **36** | **36 / 36 (100 %)** | **36 / 36 (100 %)** | 21 |
+| **5** | **Remotive** | [`data/offres_remotive.json`](data/offres_remotive.json) | **5** | **5 / 5 (100 %)** | **5 / 5 (100 %)** | 40 |
 
-- **Jeu global unifié :** [`data/offres_unifiees.json`](data/offres_unifiees.json) et [`data/offres_unifiees.csv`](data/offres_unifiees.csv) (`utf-8-sig`, séparateur `;`) rassemblent **365 offres TI 2026 réelles uniques** (**100 % collectées par notre système**, **365 / 365 avec description complète et compétences clés**, après fusion sans perte de 18 doublons intra-source et 9 doublons inter-sources avec champ `doublons` et suivi `nouvelle` + `data/historique-collectes.csv`).
-- **Format commun de la classe (`JobOffer` — 18 champs) :** [`data/offres_format_commun.json`](data/offres_format_commun.json) exporte les 365 offres dans le schéma pivot de 18 champs adopté par Grégory (`equipe/gregory/livrable3/models.py`), validé automatiquement par `--verifier`.
-- **Portail Web interactif autonome (`--html`) :** [`data/portail_ti_jobtailor.html`](data/portail_ti_jobtailor.html) embarque les 365 offres avec filtres par source, code CNP 2021, sous-domaine TI, région du Québec, technologie, séniorité, comparateur de CV par Score ATS en direct et vérificateur de lettre de motivation.
+- **Jeu global unifié :** [`data/offres_unifiees.json`](data/offres_unifiees.json) et [`data/offres_unifiees.csv`](data/offres_unifiees.csv) (`utf-8-sig`, séparateur `;`) rassemblent **385 offres TI 2026 réelles uniques** (**100 % collectées par notre système**, **385 / 385 avec description complète et compétences clés**, après fusion sans perte de 15 doublons intra-source et 3 doublons inter-sources avec champ `doublons` et suivi `nouvelle` + `data/historique-collectes.csv`).
+- **Format commun de la classe (`JobOffer` — 18 champs) :** [`data/offres_format_commun.json`](data/offres_format_commun.json) exporte les 385 offres dans le schéma pivot de 18 champs adopté par Grégory (`equipe/gregory/livrable3/models.py`), validé automatiquement par `--verifier`.
+- **Vue Web interactive (`--web` / [`vue_web.py`](vue_web.py)) & Portail autonome (`--html`) :** [`vue_web.py`](vue_web.py) démarre un serveur local Python stdlib pour tout tester dans le navigateur (`--verifier`, tests unitaires, filtres, nouveautés/disparues, matching CV/ATS, audit lettre, consolidation, nettoyage du cache, purge et collecte), en complément du fichier autonome [`data/portail_ti_jobtailor.html`](data/portail_ti_jobtailor.html) (385 offres).
 - **Rapport statistique :** [`data/rapport_collecte.json`](data/rapport_collecte.json) détaille la répartition par code CNP, sous-domaine TI, région administrative du Québec, niveau de séniorité et top 30 des technologies.
 
 ---
@@ -42,7 +42,7 @@ Notre collecteur ([`poc_guichet_cnp_v2.py --collecte-complete`](poc_guichet_cnp_
 ```powershell
 pip install -r .\equipe\mamadou\03-amelioration-preuve-de-concept\requirements.txt
 
-# 1. Exécuter les 25 tests unitaires 100 % hors ligne (0,29 s)
+# 1. Exécuter les 28 tests unitaires 100 % hors ligne (0,90 s)
 python -m unittest discover -s .\equipe\mamadou\03-amelioration-preuve-de-concept -p "test_*.py" -v
 
 # 2. Exécuter la collecte autonome complète par notre système sur les 5 plateformes (avec cache disque 24 h)
@@ -63,11 +63,11 @@ python .\equipe\mamadou\03-amelioration-preuve-de-concept\poc_guichet_cnp_v2.py 
 | Indicateur | Livrable 2 (v1) | Livrable 3 (Lot 2-3) | Livrable 3 Final (Lot 4 + Pistes 3 & 4) |
 | --- | :-: | :-: | :-: |
 | **Sources actives collectées par le script** | 4 (schémas séparés) | 5 | **5 sources (1 JSON dédié/source + unifié + format commun)** |
-| **Offres TI 2026 uniques collectées** | 10 | 22 | **365 offres TI 2026 uniques (`data/offres_unifiees.json`)** |
-| **Offres avec description complète** | Partielle | 22 / 22 | **365 / 365 (100 %)** |
-| **Offres avec `competences_cles`** | 0 | 18 / 22 | **365 / 365 (100 % — 48 technos + repli CNP)** |
-| **Offres hors TI ou pré-2026 filtrées** | 0 | 0 | **148 offres rejetées (132 hors-TI + 16 pré-2026, 0 faux positif)** |
-| **Classification 14 codes CNP 2021** | 0 | 1 source | **5 / 5 sources (100 % des 365 offres)** |
+| **Offres TI 2026 uniques collectées** | 10 | 22 | **385 offres TI 2026 uniques (`data/offres_unifiees.json`)** |
+| **Offres avec description complète** | Partielle | 22 / 22 | **385 / 385 (100 %)** |
+| **Offres avec `competences_cles`** | 0 | 18 / 22 | **385 / 385 (100 % — 48 technos + repli CNP)** |
+| **Offres hors TI ou pré-2026 filtrées** | 0 | 0 | **179 offres rejetées (163 hors-TI + 16 pré-2026, 0 faux positif)** |
+| **Classification 14 codes CNP 2021** | 0 | 1 source | **5 / 5 sources (100 % des 385 offres)** |
 | **Champs par offre (`JobBankOffer`)** | 10 | 21 | **38 champs (`doublons`, `nouvelle`) + export `JobOffer` (18 champs communs validés)** |
-| **Interfaces & Assistant Candidature** | Aucun | CLI collecte | **`--filtrer`, `--nouveautes`, `--nettoyer-cache`, `--html`, `--cv`, `--lettre`, `--verifier`** |
-| **Tests unitaires hors ligne** | 0 | 10 (`0,04 s`) | **25 tests (`OK` en `0,29 s`)** |
+| **Interfaces & Assistant Candidature** | Aucun | CLI collecte | **`--web` (`vue_web.py`), `--filtrer`, `--nouveautes`, `--nettoyer-cache`, `--html`, `--cv`, `--lettre`, `--verifier`** |
+| **Tests unitaires hors ligne** | 0 | 10 (`0,04 s`) | **28 tests (`OK` en `0,90 s`)** |
