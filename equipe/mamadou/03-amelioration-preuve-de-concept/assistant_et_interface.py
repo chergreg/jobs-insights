@@ -19,15 +19,16 @@ from typing import Any, Optional
 import zipfile
 from xml.etree import ElementTree
 
-from poc_guichet_cnp_v2 import (
+from collecteurs import is_recent_and_valid_offer
+from enrichissement import (
     CNP_2021_TI_DICT,
-    JobBankOffer,
     _normalize_for_match,
     _strip_accents,
     detect_ti_domain,
     extract_experience_and_seniority,
     extract_tech_skills,
 )
+from modele import JobBankOffer
 
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 PLACEHOLDER_RE = re.compile(r"\[[^\]\n]{2,50}\]|<[^>\n]{2,50}>|\bX{3,}\b|_{4,}|\.{5,}")
@@ -58,10 +59,8 @@ EMPLOYER_GENERIC_WORDS: set[str] = {
 
 
 # ==============================================================================
-# 1. Filtre de fraîcheur et validité 2026 (inspiré d'Elvira)
-#    Source unique : `poc_guichet_cnp_v2.is_recent_and_valid_offer` (réexporté ici).
+# 1. Filtre de fraîcheur et validité 2026 (importé de `collecteurs.commun`)
 # ==============================================================================
-from poc_guichet_cnp_v2 import is_recent_and_valid_offer  # noqa: E402
 
 
 # ==============================================================================

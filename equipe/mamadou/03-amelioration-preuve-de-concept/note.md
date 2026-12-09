@@ -2,7 +2,7 @@
 
 **Auteur :** Mamadou  
 **Date :** 18 novembre 2026  
-**Code, données et tests :** [`poc_guichet_cnp_v2.py`](poc_guichet_cnp_v2.py) · [`assistant_et_interface.py`](assistant_et_interface.py) · [`vue_web.py`](vue_web.py) · [`test_poc_guichet_cnp_v2.py`](test_poc_guichet_cnp_v2.py) · [`README.md`](README.md) · [`plan.md`](plan.md) · [`data/`](data/)
+**Code, données et tests :** [`FONCTIONNEMENT.md`](FONCTIONNEMENT.md) · [`poc_guichet_cnp_v2.py`](poc_guichet_cnp_v2.py) · [`modele.py`](modele.py) · [`cache_http.py`](cache_http.py) · [`enrichissement.py`](enrichissement.py) · [`collecteurs/`](collecteurs/__init__.py) · [`pipeline.py`](pipeline.py) · [`assistant_et_interface.py`](assistant_et_interface.py) · [`vue_web.py`](vue_web.py) · [`test_poc_guichet_cnp_v2.py`](test_poc_guichet_cnp_v2.py) · [`README.md`](README.md) · [`plan.md`](plan.md) · [`data/`](data/)
 
 ---
 

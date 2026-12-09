@@ -1,12 +1,12 @@
 {
-  "date_generation": "2026-11-30T14:38:44.709081+00:00",
+  "date_generation": "2026-12-09T04:05:18.937532+00:00",
   "auteur": "Mamadou (Livrable 3 - Lot 4 final)",
-  "total_offres_unifiees_ti": 385,
+  "total_offres_unifiees_ti": 384,
   "deduplication": {
-    "total_entree": 388,
+    "total_entree": 387,
     "doublons_intra_fusionnes": 0,
     "doublons_inter_fusionnes": 3,
-    "total_unifie": 385
+    "total_unifie": 384
   },
   "doublons_exemples": [
     "ji-17739492 (aussi publié sur : jb-3727362)",
@@ -21,8 +21,8 @@
       "rejetees_pre_2026": 0
     },
     "jobboom": {
-      "brutes_lues": 85,
-      "retenues_ti_cnp": 85,
+      "brutes_lues": 84,
+      "retenues_ti_cnp": 84,
       "rejetees_hors_ti": 0,
       "rejetees_pre_2026": 0
     },
@@ -47,7 +47,7 @@
   },
   "repartition_sources_unifiees": {
     "guichet-emplois": 225,
-    "jobboom": 84,
+    "jobboom": 83,
     "talent-canada": 37,
     "jobillico": 34,
     "remotive": 5
@@ -61,14 +61,14 @@
     "22220 - Techniciens de réseaux informatiques": 18,
     "21220 - Spécialistes en cybersécurité": 14,
     "21221 - Spécialistes des systèmes d'affaires": 11,
-    "20012 - Gestionnaires des systèmes informatiques": 10,
+    "20012 - Gestionnaires des systèmes informatiques": 9,
     "21234 - Développeurs et programmeurs Web": 6,
     "21223 - Analystes de bases de données et administrateurs de données": 4,
     "21233 - Concepteurs Web": 4,
     "22222 - Évaluateurs de systèmes informatiques": 2
   },
   "repartition_domaines_ti": {
-    "tech_backend": 227,
+    "tech_backend": 226,
     "tech_support": 54,
     "data_ia": 47,
     "devops_cloud": 38,
@@ -76,7 +76,7 @@
     "tech_frontend": 5
   },
   "repartition_regions_administratives_qc": {
-    "Montréal": 95,
+    "Montréal": 94,
     "Montérégie": 60,
     "Capitale-Nationale": 53,
     "Laurentides": 32,
@@ -97,38 +97,38 @@
   },
   "repartition_niveaux_seniorite": {
     "Intermédiaire": 284,
-    "Senior": 78,
+    "Senior": 77,
     "Junior / DEC": 21,
     "Étudiant / Stage": 2
   },
   "repartition_statuts_stage": {
-    "not_indicated": 383,
+    "not_indicated": 382,
     "confirmed_stage": 2
   },
   "repartition_modalites": {
-    "Sur place": 238,
+    "Sur place": 237,
     "Non spécifié": 62,
     "Hybride": 45,
     "Télétravail": 40
   },
   "top_technologies_ti": {
     "SQL": 266,
-    "Windows Server": 236,
-    "IA / Machine Learning": 61,
+    "Windows Server": 235,
+    "IA / Machine Learning": 60,
     "Git": 54,
-    "Microsoft 365 / SharePoint": 54,
-    "Azure": 42,
+    "Microsoft 365 / SharePoint": 53,
     "AWS": 41,
+    "Azure": 41,
     "Soutien TI / Helpdesk": 37,
     "CI/CD": 33,
     "Power BI / Tableau": 33,
-    "Réseaux (TCP/IP, VLAN, VPN)": 33,
     "Python": 32,
+    "Réseaux (TCP/IP, VLAN, VPN)": 32,
     "GCP": 31,
-    "Cybersécurité (SIEM / SOC)": 31,
-    "Agile / Scrum": 24,
+    "Cybersécurité (SIEM / SOC)": 30,
     "SQL Server / Oracle": 23,
-    "ServiceNow / Jira / ITIL": 23,
+    "Agile / Scrum": 23,
+    "ServiceNow / Jira / ITIL": 22,
     "PowerShell / Bash": 22,
     "SAP / ERP": 21,
     "Linux": 21,
@@ -143,14 +143,14 @@
     "API REST / GraphQL": 11,
     "Java": 10
   },
-  "score_pertinence_dec_moyen": 62.1,
+  "score_pertinence_dec_moyen": 61.5,
   "offres_avec_coordonnees_gps": 37,
   "offres_avec_salaire_chiffre": 242,
-  "offres_avec_description_complete": 385,
+  "offres_avec_description_complete": 384,
   "changements_depuis_precedente": {
-    "total_precedent": 385,
+    "total_precedent": 384,
     "nb_nouvelles": 0,
-    "nb_gardees": 385,
+    "nb_gardees": 384,
     "nb_disparues": 0,
     "disparues": []
   }

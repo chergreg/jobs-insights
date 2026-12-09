@@ -46,12 +46,10 @@ from assistant_et_interface import (
     match_cv_against_offers,
     validate_common_format_records,
 )
-from poc_guichet_cnp_v2 import (
-    CACHE_DIR,
-    CNP_2021_TI_DICT,
-    DATA_DIR,
-    JobBankOffer,
-    clean_cache,
+from cache_http import clean_cache
+from enrichissement import CNP_2021_TI_DICT
+from modele import CACHE_DIR, DATA_DIR, JobBankOffer
+from pipeline import (
     consolidate_data_directory,
     purge_generated_outputs,
     run_autonomous_full_collection,

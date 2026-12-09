@@ -71,6 +71,7 @@ Chaque offre collectée sur l'une des 5 sources est normalisée dans la `@datacl
 - [x] **Validation Format Commun (`JobOffer` 18 champs)** : Contrôle strict dans `--verifier` contre `equipe/gregory/livrable3/models.py` (385/385 offres valides).
 - [x] **Nettoyage du cache (`--nettoyer-cache`)** : Suppression des pages disparues et expirées (> 24 h) avec affichage des pages et Mo libérés.
 - [x] **Fiabilité collecte & Vue Web (`--web`, `vue_web.py`)** : Retries réseau sur `429`/`5xx`/timeouts, correction des faux positifs de stage sur les postes Senior, et serveur Web local (`http://127.0.0.1:8000`) pour tout tester depuis le navigateur.
+- [x] **Découpage modulaire & documentation claire** : Séparation en petits modules (`modele.py`, `cache_http.py`, `enrichissement.py`, `collecteurs/`, `pipeline.py`, `assistant_et_interface.py`, `vue_web.py`, CLI `poc_guichet_cnp_v2.py`) + guide [`FONCTIONNEMENT.md`](FONCTIONNEMENT.md) sans jargon.
 - [x] **Tests unitaires & validation complète** : **28 tests unitaires OK** + `tester_tout.ps1` et `tester_tout.ps1 -Complet` (**19/19 PASS**).
 
 ---
@@ -84,4 +85,4 @@ Chaque offre collectée sur l'une des 5 sources est normalisée dans la `@datacl
 | **Lot 3** | Cache disque local 24 h & Pagination | ✅ Fait | `poc_guichet_cnp_v2.py`, `test_poc_guichet_cnp_v2.py`, `.gitignore` | **10 tests OK (0,04 s)** |
 | **Lot 4** | Collecte autonome 5 sources + Enrichissement `JobTailor` + CNP + `data/*.json` | ✅ Fait | `poc_guichet_cnp_v2.py`, `data/*.json`, `data/offres_unifiees.csv`, `data/rapport_collecte.json` | **16 tests OK (0,10 s)** |
 | **Lot 5** | Fraîcheur 2026 + `--filtrer` + `--format-commun` + `--html` + `--cv` + `--lettre` | ✅ Fait | `assistant_et_interface.py`, `data/portail_ti_jobtailor.html`, `data/offres_format_commun.json` | **21 tests OK (0,20 s)** |
-| **Lot 6** | `--nouveautes`, `historique-collectes.csv`, fusion `doublons`, validation `JobOffer` (18 champs), `--nettoyer-cache` & Vue Web (`vue_web.py`) | ✅ Fait | `poc_guichet_cnp_v2.py`, `assistant_et_interface.py`, `vue_web.py`, `tester_tout.ps1` | **28 tests OK (0,90 s)** |
+| **Lot 6** | `--nouveautes`, `historique-collectes.csv`, fusion `doublons`, validation `JobOffer` (18 champs), `--nettoyer-cache`, Vue Web & découpage modulaire | ✅ Fait | `modele.py`, `cache_http.py`, `enrichissement.py`, `collecteurs/`, `pipeline.py`, `vue_web.py`, `FONCTIONNEMENT.md` | **28 tests OK (0,90 s)** |
